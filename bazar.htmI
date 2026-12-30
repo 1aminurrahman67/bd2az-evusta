@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evusta Bazar</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f4f6f8}
+header{background:#0a7a42;color:#fff;padding:14px;text-align:center;font-size:22px;font-weight:bold}
+.box{background:#fff;margin:12px;padding:14px;border-radius:12px}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:1px solid #ccc;box-sizing:border-box;font-size:16px}
+button{background:#0a7a42;color:#fff;border:0;font-weight:bold}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.card{background:#fff;border-radius:12px;padding:12px;text-align:center}
+.emoji{font-size:52px}.price{color:#0a7a42;font-weight:bold;font-size:18px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd}
+nav button{background:#fff;color:#333;border-radius:0}
+main{padding-bottom:75px}.hide{display:none}
+</style></head><body>
+<header>🛍️ Evusta Bazar</header><main>
+<div id="auth" class="box">
+<h3>লগইন / নতুন অ্যাকাউন্ট</h3>
+<input id="name" placeholder="তোমার নাম">
+<input id="email" placeholder="ইমেইল">
+<input id="pass" type="password" placeholder="পাসওয়ার্ড">
+<select id="role"><option value="customer">আমি কাস্টমার</option>
+<option value="seller">আমি দোকানদার</option></select>
+<button onclick="login()">ঢুকো</button></div>
+
+<div id="shop" class="hide"><div class="grid" id="products"></div></div>
+
+<div id="seller" class="hide"><div class="box"><h3>আমার দোকানে মাল তোলো</h3>
+<input id="pname" placeholder="মালের নাম, যেমন: শীতের জ্যাকেট">
+<input id="pprice" type="number" placeholder="দাম (টাকা)">
+<select id="pemoji"><option>🧥</option><option>👕</option><option>🧶</option><option>👖</option><option>🧣</option><option>🧤</option></select>
+<button onclick="addProduct()">মাল তোলো</button></div>
+<div class="box" id="sellerInfo"></div></div>
+
+<div id="owner" class="hide"><div class="box"><h3>👑 মালিকের হিসাব</h3>
+<div id="ownerInfo"></div>
+<button onclick="withdraw()">💸 আমার কমিশন তোলো</button></div></div>
+
+<div id="cartPage" class="hide"><div class="box"><h3>🛒 আমার কার্ট</h3>
+<div id="cartInfo"></div>
+<button onclick="checkout()">অর্ডার করো</button></div></div>
+</main>
+<nav id="nav" class="hide">
+<button onclick="show('shop')">🏠 বাজার</button>
+<button onclick="show('cartPage')">🛒 কার্ট</button>
+<button id="sellerBtn" onclick="show('seller')">🏪 দোকান</button>
+<button id="ownerBtn" onclick="show('owner')">👑 মালিক</button>
+<button onclick="logout()">🚪 বের হও</button></nav>
+<script>
+let db=JSON.parse(localStorage.getItem('evusta')||'null')||{
+users:[{name:'মালিক',email:'owner@evusta.com',pass:'123456',role:'owner'}],
+products:[
+{name:'বাতাস আটকানো জ্যাকেট',price:1800,emoji:'🧥',seller:'ঢাকা গার্মেন্টস'},
+{name:'উলের সোয়েটার',price:950,emoji:'🧶',seller:'নারায়ণগঞ্জ নিট'},
+{name:'হুডি',price:750,emoji:'👕',seller:'গাজীপুর ফ্যাশন'},
+{name:'বাচ্চাদের শীতের সেট',price:650,emoji:'🧣',seller:'ঢাকা গার্মেন্টস'}],
+cart:[],sales:0,commission:0,tax:0,orders:0};
+let me=null;
+function save(){localStorage.setItem('evusta',JSON.stringify(db))}
+function login(){
+let e=email.value.trim(),p=pass.value;
+let u=db.users.find(x=>x.email==e);
+if(u){if(u.pass!=p)return alert('পাসওয়ার্ড ভুল');}
+else{u={name:name.value||'ব্যবহারকারী',email:e,pass:p,role:role.value};db.users.push(u);save();}
+me=u;auth.classList.add('hide');nav.classList.remove('hide');
+sellerBtn.style.display=me.role=='seller'?'':'none';
+ownerBtn.style.display=me.role=='owner'?'':'none';
+render();show(me.role=='owner'?'owner':'shop');
+alert('স্বাগতম '+me.name);}
+function show(id){['shop','seller','owner','cartPage'].forEach(x=>document.getElementById(x).classList.add('hide'));
+document.getElementById(id).classList.remove('hide');render();}
+function render(){
+products.innerHTML=db.products.map((p,i)=>`<div class="card"><div class="emoji">${p.emoji}</div>
+<b>${p.name}</b><br><small>${p.seller}</small><div class="price">৳${p.price}</div>
+<button onclick="addCart(${i})">কার্টে রাখো</button></div>`).join('');
+let total=db.cart.reduce((s,p)=>s+p.price,0);
+cartInfo.innerHTML=db.cart.map(p=>`${p.emoji} ${p.name} — ৳${p.price}<br>`).join('')+`<br><b>মোট: ৳${total}</b>`;
+sellerInfo.innerHTML=`<b>${me?me.name:''}</b><br>মোট বিক্রি: ৳${db.sales}<br>মোট অর্ডার: ${db.orders}`;
+ownerInfo.innerHTML=`মোট বিক্রি: <b>৳${db.sales}</b><br>মোট অর্ডার: <b>${db.orders}</b><br>
+আমার কমিশন (৫%): <b>৳${db.commission}</b><br>সরকারের ট্যাক্স (২%): <b>৳${db.tax}</b><br>
+দোকানদার পাইবো: <b>৳${db.sales-db.commission-db.tax}</b>`;}
+function addCart(i){db.cart.push(db.products[i]);save();alert('কার্টে রাখা হইছে');}
+function checkout(){if(!db.cart.length)return alert('কার্ট খালি');
+let total=db.cart.reduce((s,p)=>s+p.price,0);
+db.sales+=total;db.commission+=Math.round(total*0.05);
+db.tax+=Math.round(total*0.02);db.orders++;db.cart=[];save();render();
+alert('✅ অর্ডার হইছে! মোট ৳'+total);}
+function addProduct(){if(!pname.value||!pprice.value)return alert('নাম আর দাম দাও');
+db.products.push({name:pname.value,price:+pprice.value,emoji:pemoji.value,seller:me.name});
+save();render();alert('✅ মাল উঠছে বাজারে');show('shop');}
+function withdraw(){if(!db.commission)return alert('তোলার মতো টাকা নাই');
+alert('💸 ৳'+db.commission+' তোলার আবেদন হইছে। আসল টাকা আসবো পেমেন্ট কোম্পানি লাগানোর পর।');
+db.commission=0;save();render();}
+function logout(){location.reload();}
+</script></body></html>
