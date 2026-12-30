@@ -7,10 +7,11 @@ body{font-family:sans-serif;margin:0;background:#f4f6f8}
 header{background:#0a7d42;color:#fff;padding:20px;text-align:center}
 .card{background:#fff;margin:12px;padding:16px;border-radius:14px}
 button{background:#0a7d42;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-size:16px}
-#chat{height:260px;overflow:auto;background:#eef7f1;padding:10px;border-radius:10px}
+#chat{height:300px;overflow:auto;background:#eef7f1;padding:10px;border-radius:10px}
 .msg{margin:8px 0;padding:10px;border-radius:12px;background:#fff}
 .me{background:#d9f2e3;text-align:right}
-input{width:70%;padding:12px;border-radius:10px;border:1px solid #ccc}
+input{width:68%;padding:12px;border-radius:10px;border:1px solid #ccc}
+a.wa{display:block;background:#25D366;color:#fff;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:bold;margin:8px 0}
 </style></head><body>
 <header><h1>🏠 BD2AZ Ev Usta</h1><p>Santexnik • Elektrik • Təmir</p></header>
 <div class="card"><h2>🔧 Santexnik - 20 AZN</h2><p>Su sızması, kran, hamam təmiri</p></div>
@@ -20,12 +21,15 @@ input{width:70%;padding:12px;border-radius:10px;border:1px solid #ccc}
 <br><input id="t" placeholder="Mesaj yazın...">
 <button onclick="send()">Göndər</button></div>
 <script>
-let step=0;
+let step=0,service='';
 function add(x,c){let d=document.createElement('div');d.className='msg '+(c||'');d.textContent=x;chat.appendChild(d);chat.scrollTop=9999}
 function send(){let v=t.value.trim();if(!v)return;add(v,'me');t.value='';let s=v.toLowerCase();let r='';
-if(step==1){r='Təşəkkürlər! Sifariş qəbul olundu ✅ Usta tezliklə əlaqə saxlayacaq.';step=0}
-else if(s.includes('su')||s.includes('santex')||s.includes('kran')){r='Bu santexnik işidir, qiymət 20 AZN. Sifariş üçün adınızı, telefonunuzu və ünvanınızı yazın.';step=1}
-else if(s.includes('elektrik')||s.includes('işıq')||s.includes('isig')){r='Bu elektrik işidir, qiymət 25 AZN. Sifariş üçün adınızı, telefonunuzu və ünvanınızı yazın.';step=1}
+if(step==1){r='Təşəkkürlər! Sifariş hazırdır ✅ Aşağıdakı yaşıl düyməyə basın, sifariş WhatsApp ilə göndəriləcək.';step=0;
+setTimeout(()=>{add(r);let a=document.createElement('a');a.className='wa';a.target='_blank';
+a.href='https://wa.me/8801610308998?text='+encodeURIComponent('Yeni sifariş: '+service+' | Müştəri: '+v);
+a.textContent='📲 Sifarişi WhatsApp ilə göndər';chat.appendChild(a);chat.scrollTop=9999},500);return}
+else if(s.includes('su')||s.includes('santex')||s.includes('kran')){service='Santexnik 20 AZN';r='Bu santexnik işidir, qiymət 20 AZN. Sifariş üçün adınızı, telefonunuzu və ünvanınızı yazın.';step=1}
+else if(s.includes('elektrik')||s.includes('işıq')||s.includes('isig')){service='Elektrik 25 AZN';r='Bu elektrik işidir, qiymət 25 AZN. Sifariş üçün adınızı, telefonunuzu və ünvanınızı yazın.';step=1}
 else if(s.includes('qiymət')||s.includes('qiymet')||s.includes('neçə')){r='Santexnik 20 AZN, Elektrik 25 AZN. Hansı lazımdır?'}
 else{r='Başa düşdüm. Santexnik lazımdır, yoxsa elektrik? Problemi bir az ətraflı yazın.'}
 setTimeout(()=>add(r),500)}
